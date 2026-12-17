@@ -1,6 +1,6 @@
 {
-  "version": "2026-08-14.2",
-  "_comment": "FareRise parser + behaviour overrides. Every key is optional; anything absent, empty or malformed falls back to the value compiled into the app. Edits go live within 30 minutes, with no Play release and no reinstall. THIS FILE IS LIVE FOR EVERY USER - bump version on each edit and keep git history clean so a bad value can be reverted in seconds.",
+  "version": "2026-12-16.1",
+  "_comment": "FareRise parser overrides. Every key is optional; anything absent, empty, out of range or malformed falls back to the value compiled into the app. SIGNED: the app applies this file only with a valid config.json.sig beside it. After ANY edit run tools/sign-config.sh (in the app repo) and commit both files together, or every app keeps its current values.",
   "uber_tier_keywords": [
     "trip request",
     "new trip",
@@ -38,18 +38,7 @@
   "ocr_fare_repair_enabled": true,
   "ocr_distance_repair_enabled": true,
   "uber_wake_hold_ms": 25000,
-  "_autoaccept_comment": "A platform runs LIVE only once its audit log shows the tap LANDING - not merely being sent. Lyft: proven, its Accept is a real node and performAction(ACTION_CLICK) cannot be filtered (3 confirmed LIVE TAPPED, sched->fire 3-9ms). UBER: RE-OPENED FOR ONE INSTRUMENTED TEST 2026-08-11, after the 08-03 reasoning did not survive review. That note said Uber 'ignores synthetic taps' - Android does not let it: dispatchGesture is injected by the SYSTEM, not delivered from our overlay, so filterTouchesWhenObscured does not apply and the receiving app gets no flag distinguishing it from a finger. The evidence did not hold either - the four 'failed gesture taps' of 2026-08-02 are all NODE-CLICKs on the container FrameLayout [0,0][1050,1248] (the bug the container guard now rejects), and the only true gesture attempts were 2026-07-27 on a build whose GestureResultCallback verification was not yet installed. So the gesture path has never had a clean trial. Two mundane causes were never ruled out: a 60ms stroke (under a view's touch-slop/duration threshold; now 120ms, tunable via uber_tap_ms) and coordinate space (dispatchGesture takes DISPLAY coords, the Accept rect comes from OCR of the Uber window; the audit line now carries winOrigin and tapPt). The tap no longer claims success from onCompleted - it reads Uber's own screen at 3/7/8s and writes GESTURE LANDED or GESTURE DID NOT LAND. ANSWERED 2026-08-14: DID NOT LAND. Three live gesture taps on record - $28.16 landed, $17.29 and $17.00 both logged GESTURE DID NOT LAND after a COMPLETED stroke, with sched->fire 1-2ms and the tap point dead centre of the OCR'd Accept rect. So the stroke is dispatched correctly and Uber is not taking it. Set false; Uber runs SHADOW and keeps logging what it would have tapped. Levers before re-opening: uber_tap_ms (120ms may sit under a view's touch-slop/duration threshold), then the tap point. Hopp: no audit entry of any kind - stays clamped. Cancel window tunable via autoaccept_cancel_window_ms (0 = instant, the driver's standing preference).",
-  "autoaccept_live_lyft": true,
-  "autoaccept_live_uber": false,
-  "autoaccept_live_hopp": false,
-  "uber_tap_ms": 220,
-  "_uber_tap_ms_comment": "Duration of the synthetic Accept stroke on Uber, in ms. Raised 120 -> 220 on 2026-08-14 as the FIRST lever after three live taps came back 1 landed / 2 GESTURE DID NOT LAND with a completed stroke, sched->fire 1-2ms and the tap point dead centre of the OCR'd Accept rect. Coordinates are therefore near-ruled-out and 120ms may simply sit under the view's touch-slop or press-duration threshold. Uber is in SHADOW while this is tested, so the audit log records what WOULD have been tapped without risking a golden. If a longer press does not change the outcome, the next lever is the tap point, not this.",
   "golden_min_fare": 10.0,
-  "autoaccept_cancel_window_ms": 0,
-  "autoaccept_min_perhr": 37,
-  "autoaccept_min_perkm": 1.0,
-  "_autoaccept_threshold_comment": "Auto-accept ANY green (ACCEPT) offer at or above BOTH bars ($/hr and $/km), on top of goldens. Driver ask 2026-07-27. Both must be >0 or the feature is off. Only pays where the tap lands: Lyft click works; Uber tap is under test (node-click). Raise/lower here, no rebuild.",
-  "autoaccept_min_fare": 15,
   "ocr_postal_repair_enabled": true,
   "_ocr_postal_comment": "Repairs an OCR S->$ garble in Uber postal codes ('M1K 4$9' -> 'M1K 4S9'). The stray $ used to open a false fare slot. Set false if it ever mangles a real value.",
   "require_two_legs_node_platforms": true,
@@ -58,11 +47,6 @@
   "uber_estimate_city_kmh": 30.0,
   "gps_coverage_min": 1.0,
   "_gps_coverage_comment": "GPS km must exceed paid-trip km; below this multiple of paid km the day is treated as tracking-gapped and fuel is billed on paid km instead, so Net is not overstated. 0 disables.",
-  "accept_labels": [
-    "accept",
-    "accept trip"
-  ],
-  "_accept_labels_comment": "Exact lowercase match for the Accept control on all three apps. If a platform renames its button, auto-accept dies silently until this list is updated - which is why it lives here and not in the APK. Keep it EXACT-match only: adding 'accept' as a substring would match 'Auto-accept', 'Accepted' and Lyft's 'Accept invite'.",
   "driver_app_packages": {
     "uber": "com.ubercab.driver",
     "lyft": "com.lyft.android.driver",
